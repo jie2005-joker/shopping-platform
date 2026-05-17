@@ -2,6 +2,16 @@
 import { useMemberStore } from '@/stores'
 
 const memberStore = useMemberStore()
+
+import { responseInterceptor } from '@/utils/http'
+
+const test = async () => {
+  const res = await responseInterceptor({
+    url: '/member/profile',
+    method: 'GET',
+  })
+  console.log(res)
+}
 </script>
 
 <template>
@@ -20,6 +30,7 @@ const memberStore = useMemberStore()
       保存用户信息
     </button>
     <button @tap="memberStore.clearProfile()" size="mini" plain type="warn">清理用户信息</button>
+    <button @click="test">测试请求</button>
   </view>
 </template>
 
