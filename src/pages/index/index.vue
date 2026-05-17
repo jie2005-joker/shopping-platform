@@ -2,6 +2,7 @@
 import { responseInterceptor } from '@/utils/http'
 import { ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
+import customNavbar from './components/customNavbar.vue'
 
 const bannerList = ref([])
 
@@ -17,6 +18,7 @@ onLoad(async () => {
 
 <template>
   <view class="index">
+    <custom-navbar />
     <swiper
       class="swiper-container"
       :autoplay="true"
