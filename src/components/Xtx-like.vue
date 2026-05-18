@@ -1,5 +1,44 @@
 <script setup lang="ts">
-//
+import { ref, onMounted } from 'vue'
+import { getGuessLikeList } from '@/services/home'
+
+const pageParams = ref({
+  page: 30,
+  pageSize: 10,
+})
+const disableLoading = ref(false)
+const guessLikeList = ref([])
+const getLikeList = async () => {
+  if (disableLoading.value) return
+  // console.log(pageParams.value)
+  const res = await getGuessLikeList(pageParams.value)
+  console.log(res)
+  if (pageParams.value.page < res.result.pages) {
+    guessLikeList.value.push(...res.result.items)
+    pageParams.value.page++
+  } else {
+    disableLoading.value = true
+    uni.showToast({
+      title: '没有更多了',
+      icon: 'none',
+    })
+  }
+}
+
+const resetData = () => {
+  pageParams.value.page = 1
+  disableLoading.value = false
+  guessLikeList.value = []
+}
+
+onMounted(async () => {
+  getLikeList()
+})
+
+defineExpose({
+  getLikeList,
+  resetData,
+})
 </script>
 
 <template>
@@ -10,23 +49,19 @@
   <view class="guess">
     <navigator
       class="guess-item"
-      v-for="item in 10"
-      :key="item"
-      :url="`/pages/goods/goods?id=4007498`"
+      v-for="item in guessLikeList"
+      :key="item.id"
+      :url="`/pages/goods/goods?id=${item.id}`"
     >
-      <image
-        class="image"
-        mode="aspectFill"
-        src="https://pcapi-xiaotuxian-front-devtest.itheima.net/miniapp/uploads/goods_big_1.jpg"
-      ></image>
-      <view class="name"> 德国THORE男表 超薄手表男士休闲简约夜光石英防水直径40毫米 </view>
+      <image class="image" mode="aspectFill" :src="item.picture"></image>
+      <view class="name"> {{ item.name }}</view>
       <view class="price">
         <text class="small">¥</text>
-        <text>899.00</text>
+        <text>{{ item.price }}</text>
       </view>
     </navigator>
   </view>
-  <view class="loading-text"> 正在加载... </view>
+  <view class="loading-text"> {{ disableLoading ? '没有更多了' : '加载中...' }} </view>
 </template>
 
 <style lang="scss">

@@ -1,33 +1,73 @@
 <script setup lang="ts">
 import customNavbar from './components/customNavbar.vue'
-import { getBannerList } from '@/services/home'
-
+import { getBannerList, getCategoryList, getHotList } from '@/services/home'
 import { ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import categoryPanel from './components/categoryPanel.vue'
 import hotRecommend from './components/hotRecommend.vue'
 const bannerList = ref([])
+const likeRef = ref(null)
 
-onLoad(async () => {
+const getBanner = async () => {
   const res = await getBannerList()
-  // console.log(res)
   bannerList.value = res.result || []
+}
+
+const categoryList = ref([])
+
+const getCategory = async () => {
+  const res = await getCategoryList()
+  // console.log(res)
+  categoryList.value = res.result || []
+}
+
+const hotList = ref([])
+const getHot = async () => {
+  const res = await getHotList()
+  // console.log(res)
+  hotList.value = res.result || []
+}
+
+onLoad(() => {
+  getBanner()
+  getCategory()
+  getHot()
 })
+
+const page = ref(1)
+
+const loadMore = () => {
+  likeRef.value?.getLikeList()
+}
+
+const isTrigger = ref(false)
+const refresh = async () => {
+  isTrigger.value = true
+  await Promise.all([getBanner(), getCategory(), getHot(), likeRef.value?.resetData()])
+  isTrigger.value = false
+}
 </script>
 
 <template>
   <view class="index">
     <!-- 导航栏 -->
     <custom-navbar />
-    <scroll-view scroll-y class="scroll-view">
+    <scroll-view
+      scroll-y
+      class="scroll-view"
+      @scrolltolower="loadMore"
+      refresher-enabled
+      @refresherrefresh="refresh"
+      :refresher-triggered="isTrigger"
+    >
       <!-- 轮播图 -->
       <Xtx-banner :bannerList="bannerList" />
       <!-- 分类面板 -->
-      <category-panel />
+      <category-panel :categoryList="categoryList" />
       <!-- 热门推荐 -->
-      <hot-recommend />
+      <hot-recommend :hotList="hotList" />
       <!-- 猜你喜欢 -->
-      <Xtx-like />
+      <Xtx-like ref="likeRef" />
     </scroll-view>
   </view>
 </template>

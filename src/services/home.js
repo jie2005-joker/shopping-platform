@@ -25,3 +25,12 @@ export const getHotList = () => {
     method: 'GET',
   })
 }
+
+// 猜你喜欢模块
+export const getGuessLikeList = (data) => {
+  return responseInterceptor({
+    url: '/home/goods/guessLike',
+    method: 'GET',
+    data,
+  })
+}

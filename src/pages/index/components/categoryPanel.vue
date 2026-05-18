@@ -1,15 +1,10 @@
 <script setup lang="ts">
 // 分类面板
-import { getCategoryList } from '@/services/home'
-import { ref } from 'vue'
-import { onLoad } from '@dcloudio/uni-app'
-
-const categoryList = ref([])
-
-onLoad(async () => {
-  const res = await getCategoryList()
-  // console.log(res)
-  categoryList.value = res.result || []
+const props = defineProps({
+  categoryList: {
+    type: Array,
+    default: () => [],
+  },
 })
 </script>
 

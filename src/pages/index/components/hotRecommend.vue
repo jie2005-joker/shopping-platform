@@ -1,14 +1,9 @@
 <script setup lang="ts">
-import { getHotList } from '@/services/home'
-import { ref } from 'vue'
-import { onLoad } from '@dcloudio/uni-app'
-
-const hotList = ref([])
-
-onLoad(async () => {
-  const res = await getHotList()
-  // console.log(res)
-  hotList.value = res.result || []
+const props = defineProps({
+  hotList: {
+    type: Array,
+    default: () => [],
+  },
 })
 </script>
 
