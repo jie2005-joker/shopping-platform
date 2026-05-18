@@ -5,6 +5,7 @@ import { ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import categoryPanel from './components/categoryPanel.vue'
 import hotRecommend from './components/hotRecommend.vue'
+import homeSkeleton from './components/homeSkeleton.vue'
 const bannerList = ref([])
 const likeRef = ref(null)
 
@@ -28,10 +29,13 @@ const getHot = async () => {
   hotList.value = res.result || []
 }
 
-onLoad(() => {
-  getBanner()
-  getCategory()
-  getHot()
+const isLoading = ref(false)
+onLoad(async () => {
+  isLoading.value = true
+  await getBanner()
+  await getCategory()
+  await getHot()
+  isLoading.value = false
 })
 
 const page = ref(1)
@@ -60,14 +64,18 @@ const refresh = async () => {
       @refresherrefresh="refresh"
       :refresher-triggered="isTrigger"
     >
-      <!-- 轮播图 -->
-      <Xtx-banner :bannerList="bannerList" />
-      <!-- 分类面板 -->
-      <category-panel :categoryList="categoryList" />
-      <!-- 热门推荐 -->
-      <hot-recommend :hotList="hotList" />
-      <!-- 猜你喜欢 -->
-      <Xtx-like ref="likeRef" />
+      <!-- 骨架屏 -->
+      <home-skeleton v-if="isLoading" />
+      <template v-else>
+        <!-- 轮播图 -->
+        <Xtx-banner :bannerList="bannerList" />
+        <!-- 分类面板 -->
+        <category-panel :categoryList="categoryList" />
+        <!-- 热门推荐 -->
+        <hot-recommend :hotList="hotList" />
+        <!-- 猜你喜欢 -->
+        <Xtx-like ref="likeRef" />
+      </template>
     </scroll-view>
   </view>
 </template>
