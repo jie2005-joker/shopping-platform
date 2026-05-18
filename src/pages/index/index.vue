@@ -19,18 +19,7 @@ onLoad(async () => {
 <template>
   <view class="index">
     <custom-navbar />
-    <swiper
-      class="swiper-container"
-      :autoplay="true"
-      :interval="3000"
-      :duration="500"
-      circular
-      indicator-dots
-    >
-      <swiper-item v-for="item in bannerList" :key="item.id">
-        <image :src="item.imgUrl" :height="200" :width="750" />
-      </swiper-item>
-    </swiper>
+    <Xtx-banner />
   </view>
 </template>
 
