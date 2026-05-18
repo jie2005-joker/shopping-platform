@@ -1,31 +1,33 @@
 <script setup lang="ts">
-import { responseInterceptor } from '@/utils/http'
+import customNavbar from './components/customNavbar.vue'
+import { getBannerList } from '@/services/home'
+
 import { ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
-import customNavbar from './components/customNavbar.vue'
+import categoryPanel from './components/categoryPanel.vue'
 
 const bannerList = ref([])
 
 onLoad(async () => {
-  const res = await responseInterceptor({
-    url: '/home/banner',
-    method: 'GET',
-  })
-  console.log(res)
+  const res = await getBannerList()
+  // console.log(res)
   bannerList.value = res.result || []
 })
 </script>
 
 <template>
   <view class="index">
+    <!-- 导航栏 -->
     <custom-navbar />
-    <Xtx-banner />
+    <!-- 轮播图 -->
+    <Xtx-banner :bannerList="bannerList" />
+    <!-- 分类面板 -->
+    <category-panel />
   </view>
 </template>
 
 <style lang="scss">
-.swiper-container {
-  height: 400rpx;
-  width: 750rpx;
+page {
+  background-color: #f7f7f7;
 }
 </style>

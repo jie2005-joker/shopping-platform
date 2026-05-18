@@ -1,0 +1,19 @@
+import { responseInterceptor } from '@/utils/http'
+
+export const getBannerList = (distributionSite = 1) => {
+  return responseInterceptor({
+    url: '/home/banner',
+    method: 'GET',
+    data: {
+      distributionSite,
+    },
+  })
+}
+
+// 获取分类列表
+export const getCategoryList = () => {
+  return responseInterceptor({
+    url: '/home/category/mutli',
+    method: 'GET',
+  })
+}
