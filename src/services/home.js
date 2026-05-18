@@ -17,3 +17,11 @@ export const getCategoryList = () => {
     method: 'GET',
   })
 }
+
+// 热门推荐模块
+export const getHotList = () => {
+  return responseInterceptor({
+    url: '/home/hot/mutli',
+    method: 'GET',
+  })
+}
