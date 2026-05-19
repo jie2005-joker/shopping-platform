@@ -18,6 +18,28 @@ const getGoods = async () => {
 onMounted(() => {
   getGoods()
 })
+
+// 轮播图切换
+const currentIndex = ref(0)
+const changeBanner = (e) => {
+  // console.log(e)
+  currentIndex.value = e.detail.current
+}
+// 预览图片
+const previewImg = (url: string) => {
+  uni.previewImage({
+    urls: goods.value.mainPictures, // 需要预览的图片链接列表，数组形式
+    current: url, // 当前显示图片的链接，默认为 urls 的第一张
+    fail(err) {
+      uni.showToast({
+        title: err.errMsg || '预览失败', // ← 加这个看报错
+      })
+    },
+  })
+}
+
+// 弹出层
+const popup = ref(null)
 </script>
 
 <template>
@@ -26,15 +48,15 @@ onMounted(() => {
     <view class="goods">
       <!-- 商品主图 -->
       <view class="preview">
-        <swiper circular autoplay :interval="3000">
-          <swiper-item v-for="item in goods.mainPictures" :key="item">
-            <image mode="aspectFill" :src="item" />
+        <swiper circular autoplay :interval="3000" @change="changeBanner">
+          <swiper-item v-for="item in goods?.mainPictures" :key="item">
+            <image mode="aspectFill" :src="item" @tap="previewImg(item)" />
           </swiper-item>
         </swiper>
         <view class="indicator">
-          <text class="current">1</text>
+          <text class="current">{{ currentIndex + 1 }}</text>
           <text class="split">/</text>
-          <text class="total">{{ goods.mainPictures.length }}</text>
+          <text class="total">{{ goods?.mainPictures?.length || 0 }}</text>
         </view>
       </view>
 
@@ -58,7 +80,7 @@ onMounted(() => {
           <text class="label">送至</text>
           <text class="text ellipsis"> 请选择收获地址 </text>
         </view>
-        <view class="item arrow">
+        <view class="item arrow" @tap="popup.open()">
           <text class="label">服务</text>
           <text class="text ellipsis"> 无忧退 快速退款 免费包邮 </text>
         </view>
@@ -73,13 +95,13 @@ onMounted(() => {
       <view class="content">
         <view class="properties">
           <!-- 属性详情 -->
-          <view class="item" v-for="item in goods.details.properties" :key="item.name">
+          <view class="item" v-for="item in goods.details?.properties" :key="item.name">
             <text class="label">{{ item.name }}</text>
             <text class="value">{{ item.value }}</text>
           </view>
         </view>
         <!-- 图片详情 -->
-        <image v-for="img in goods.details.pictures" :key="img" mode="widthFix" :src="img"></image>
+        <image v-for="img in goods.details?.pictures" :key="img" mode="widthFix" :src="img"></image>
       </view>
     </view>
 
@@ -122,6 +144,15 @@ onMounted(() => {
       <view class="addcart"> 加入购物车 </view>
       <view class="buynow"> 立即购买 </view>
     </view>
+  </view>
+
+  <!-- uni弹出层 -->
+  <view>
+    <uni-popup ref="popup" type="bottom" border-radius="10px 10px 0 0" background-color="white">
+      <text>事件1</text>
+      <text>事件2</text>
+      <button @tap="popup.close()">关闭</button>
+    </uni-popup>
   </view>
 </template>
 
