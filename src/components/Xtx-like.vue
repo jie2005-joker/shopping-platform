@@ -3,7 +3,7 @@ import { ref, onMounted } from 'vue'
 import { getGuessLikeList } from '@/services/home'
 
 const pageParams = ref({
-  page: 30,
+  page: 1,
   pageSize: 10,
 })
 const disableLoading = ref(false)
@@ -12,7 +12,7 @@ const getLikeList = async () => {
   if (disableLoading.value) return
   // console.log(pageParams.value)
   const res = await getGuessLikeList(pageParams.value)
-  console.log(res)
+  // console.log(res)
   if (pageParams.value.page < res.result.pages) {
     guessLikeList.value.push(...res.result.items)
     pageParams.value.page++

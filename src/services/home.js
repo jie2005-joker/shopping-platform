@@ -34,3 +34,12 @@ export const getGuessLikeList = (data) => {
     data,
   })
 }
+
+// 特惠推荐模块
+export const getSpecialList = (url, data) => {
+  return responseInterceptor({
+    url,
+    method: 'GET',
+    data,
+  })
+}
