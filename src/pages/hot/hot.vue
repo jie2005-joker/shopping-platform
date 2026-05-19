@@ -31,19 +31,38 @@ const pageParams = ref({
 const hotList = ref({})
 const disabledLoading = ref(false)
 const items = ref([])
-const getHotList = async () => {
-  if (disabledLoading.value) return
-  const res = await getSpecialList(currentType?.url, pageParams.value)
+const isLoading = ref(false)
+
+// 第一次：不传 subTypeId，拿到完整结构（包含所有 subTypes 的 id）
+const initList = async () => {
+  const res = await getSpecialList(currentType?.url, { page: 1, pageSize: 10 })
   hotList.value = res.result
-  if (pageParams.value.page < res.result.subTypes[activeTab.value].goodsItems.pages) {
-    pageParams.value.page++
-    items.value.push(...res.result.subTypes[activeTab.value].goodsItems.items)
-  } else {
-    disabledLoading.value = true
-    uni.showToast({
-      title: '没有更多了',
-      icon: 'none',
+  items.value = res.result.subTypes[activeTab.value].goodsItems.items
+  pageParams.value.page = 2 // 第一页已加载
+}
+
+// 后续滚动加载：带上 subTypeId
+const getHotList = async () => {
+  if (isLoading.value || disabledLoading.value) return
+  isLoading.value = true
+
+  try {
+    const res = await getSpecialList(currentType?.url, {
+      ...pageParams.value,
+      subType: hotList.value.subTypes[activeTab.value].id, // ✅ 有值了
     })
+
+    const currentGoods = res.result.subTypes[activeTab.value].goodsItems // 后端只返回一个了
+
+    if (pageParams.value.page < currentGoods.pages) {
+      pageParams.value.page++
+      items.value.push(...currentGoods.items)
+    } else {
+      disabledLoading.value = true
+      uni.showToast({ title: '没有更多了', icon: 'none' })
+    }
+  } finally {
+    isLoading.value = false
   }
 }
 // tab栏动态高亮
@@ -51,15 +70,14 @@ const activeTab = ref(0)
 const changeTab = (index) => {
   activeTab.value = index
   // 切换tab时重置分页参数和列表数据
-  pageParams.value.page = 1
+  pageParams.value.page = 2 // 切换tab时第一页已加载
   disabledLoading.value = false
-  items.value = []
-  getHotList()
+  items.value = hotList.value.subTypes[index].goodsItems.items
 }
 
 // 页面加载时获取热门推荐列表
 onLoad(() => {
-  getHotList()
+  initList()
 })
 
 // 加载更多

@@ -1,5 +1,6 @@
 import { responseInterceptor } from '@/utils/http'
 
+// 获取焦点图列表
 export const getBannerList = (distributionSite = 1) => {
   return responseInterceptor({
     url: '/home/banner',
