@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import addressPopup from './components/addressPopup.vue'
+import servicePopup from './components/servicePopup.vue'
 import { getGoodsDetail } from '@/services/detail'
 // 获取屏幕边界到安全区域距离
 const { safeAreaInsets } = uni.getSystemInfoSync()
@@ -40,6 +42,11 @@ const previewImg = (url: string) => {
 
 // 弹出层
 const popup = ref(null)
+const popupType = ref('')
+const openPopup = (type) => {
+  popupType.value = type
+  popup.value.open()
+}
 </script>
 
 <template>
@@ -76,11 +83,11 @@ const popup = ref(null)
           <text class="label">选择</text>
           <text class="text ellipsis"> 请选择商品规格 </text>
         </view>
-        <view class="item arrow">
+        <view class="item arrow" @tap="openPopup('address')">
           <text class="label">送至</text>
           <text class="text ellipsis"> 请选择收获地址 </text>
         </view>
-        <view class="item arrow" @tap="popup.open()">
+        <view class="item arrow" @tap="openPopup('service')">
           <text class="label">服务</text>
           <text class="text ellipsis"> 无忧退 快速退款 免费包邮 </text>
         </view>
@@ -149,9 +156,8 @@ const popup = ref(null)
   <!-- uni弹出层 -->
   <view>
     <uni-popup ref="popup" type="bottom" border-radius="10px 10px 0 0" background-color="white">
-      <text>事件1</text>
-      <text>事件2</text>
-      <button @tap="popup.close()">关闭</button>
+      <addressPopup v-if="popupType === 'address'" @close="popup.close()" />
+      <servicePopup v-else-if="popupType === 'service'" @close="popup.close()" />
     </uni-popup>
   </view>
 </template>
