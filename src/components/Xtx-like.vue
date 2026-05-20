@@ -7,21 +7,25 @@ const pageParams = ref({
   pageSize: 10,
 })
 const disableLoading = ref(false)
+const isLoading = ref(false)
 const guessLikeList = ref([])
 const getLikeList = async () => {
   if (disableLoading.value) return
-  // console.log(pageParams.value)
+  if (isLoading.value) return
+  // ✅ 加锁防止重复请求
+  disableLoading.value = true
   const res = await getGuessLikeList(pageParams.value)
-  // console.log(res)
+  guessLikeList.value.push(...res.result.items)
   if (pageParams.value.page < res.result.pages) {
-    guessLikeList.value.push(...res.result.items)
     pageParams.value.page++
+    disableLoading.value = false // ✅ 还有更多，解锁
   } else {
-    disableLoading.value = true
     uni.showToast({
       title: '没有更多了',
       icon: 'none',
     })
+    isLoading.value = true // ✅ 最后一页，保持锁定状态
+    // 最后一页保持 true，不再请求
   }
 }
 
@@ -61,7 +65,7 @@ defineExpose({
       </view>
     </navigator>
   </view>
-  <view class="loading-text"> {{ disableLoading ? '没有更多了' : '加载中...' }} </view>
+  <view class="loading-text"> {{ isLoading ? '没有更多了' : '加载中...' }} </view>
 </template>
 
 <style lang="scss">

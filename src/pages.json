@@ -20,24 +20,30 @@
 		{
 			"path": "pages/my/my",
 			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTextStyle": "white",
 				"navigationBarTitleText": "我的"
 			}
 		},
 		{
 			"path": "pages/cart/cart",
 			"style": {
+				"navigationBarBackgroundColor": "#27ba9b",
 				"navigationBarTitleText": "购物车"
 			}
 		},
 		{
 			"path": "pages/category/category",
 			"style": {
+				"navigationBarBackgroundColor": "#27ba9b",
 				"navigationBarTitleText": "分类"
 			}
 		},
 		{
 			"path": "pages/login/login",
 			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTextStyle": "white",
 				"navigationBarTitleText": "登录"
 			}
 		},
@@ -92,5 +98,28 @@
 				"selectedIconPath": "static/tabs/user_selected.png"
 			}
 		]
+	},
+	// 分包加载配置
+	"subPackages": [
+		{
+			// 子包的根目录，必填项，必须是 pages.json 同级目录下的一个文件夹
+			"root": "pagesMember",
+			"pages": [
+				{
+					"path": "settings/settings",
+					"style": {
+						"navigationBarTitleText": "设置"
+					}
+				}
+			]
+		}
+	],
+	"preloadRule": {
+		"pages/my/my": {
+			"network": "all",
+			"packages": [
+				"pagesMember"
+			]
+		}
 	}
 }
