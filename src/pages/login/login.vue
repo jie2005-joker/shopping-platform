@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { onLoad } from '@dcloudio/uni-app'
+// import { onLoad } from '@dcloudio/uni-app'
 import { loginByPhone, loginByPhoneSimple } from '@/services/login'
-
+import { useMemberStore } from '@/stores/modules/member'
+const memberStore = useMemberStore()
 //获取code参数
 // let code = ''
 // onLoad(async () => {
@@ -18,9 +19,18 @@ import { loginByPhone, loginByPhoneSimple } from '@/services/login'
 //   console.log(res)
 // }
 
+// 模拟快捷登录
 const onLoginSimple = async () => {
   const res = await loginByPhoneSimple('16650283812')
-  console.log(res)
+  // console.log(res)
+  memberStore.setProfile(res.result)
+  uni.showToast({
+    title: '登录成功',
+    icon: 'success',
+  })
+  setTimeout(() => {
+    uni.switchTab({ url: '/pages/my/my' })
+  }, 1000)
 }
 </script>
 

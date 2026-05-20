@@ -6,7 +6,7 @@ export const useMemberStore = defineStore(
   'member',
   () => {
     // 会员信息
-    const profile = ref<any>()
+    const profile = ref<any | null>(null)
 
     // 保存会员信息，登录时使用
     const setProfile = (val: any) => {
@@ -15,7 +15,7 @@ export const useMemberStore = defineStore(
 
     // 清理会员信息，退出时使用
     const clearProfile = () => {
-      profile.value = undefined
+      profile.value = null
     }
 
     // 记得 return
