@@ -10,8 +10,15 @@ const onLogout = () => {
       if (res.confirm) {
         // 清除用户信息
         memberStore.clearProfile()
-        // 跳转到我的页面
-        uni.switchTab({ url: '/pages/my/my' })
+        // 提示用户退出登录成功
+        uni.showToast({
+          title: '退出登录成功',
+          icon: 'success',
+        })
+        // 1s后跳转到我的页面
+        setTimeout(() => {
+          uni.switchTab({ url: '/pages/my/my' })
+        }, 1000)
       }
     },
   })

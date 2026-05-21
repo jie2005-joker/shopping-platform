@@ -17,6 +17,13 @@ const orderTypes = [
   { type: 3, text: '待收货', icon: 'icon-check' },
   { type: 4, text: '待评价', icon: 'icon-comment' },
 ]
+
+// 预览头像
+const previewAvatar = () => {
+  uni.previewImage({
+    urls: [memberStore.profile?.avatar || ''],
+  })
+}
 </script>
 
 <template>
@@ -25,13 +32,18 @@ const orderTypes = [
     <view class="profile" :style="{ paddingTop: safeAreaInsets!.top + 'px' }">
       <!-- 情况1：已登录 -->
       <view class="overview" v-if="memberStore.profile">
-        <navigator url="/pagesMember/profile/profile" hover-class="none">
-          <image class="avatar" mode="aspectFill" :src="memberStore.profile.avatar"></image>
-        </navigator>
+        <!-- <navigator url="/pagesMember/profile/profile" hover-class="none"> -->
+        <image
+          class="avatar"
+          mode="aspectFill"
+          :src="memberStore.profile.avatar"
+          @tap="previewAvatar"
+        ></image>
+        <!-- </navigator> -->
         <view class="meta">
           <view class="nickname"> {{ memberStore.profile.nickname }} </view>
           <navigator class="extra" url="/pagesMember/profile/profile" hover-class="none">
-            <text class="update">更新头像昵称</text>
+            <text class="update">修改个人资料</text>
           </navigator>
         </view>
       </view>
