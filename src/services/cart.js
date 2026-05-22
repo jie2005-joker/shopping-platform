@@ -25,3 +25,12 @@ export const deleteCart = (ids) => {
     data: { ids },
   })
 }
+
+// 更新购物车商品数量
+export const updateCart = (skuId, data) => {
+  return responseInterceptor({
+    url: `/member/cart/${skuId}`,
+    method: 'PUT',
+    data,
+  })
+}

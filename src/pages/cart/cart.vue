@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { getCartList, deleteCart } from '@/services/cart'
+import { getCartList, deleteCart, updateCart } from '@/services/cart'
 import { useMemberStore } from '@/stores/modules/member'
 import { onShow } from '@dcloudio/uni-app'
 import { ref, computed } from 'vue'
@@ -29,24 +29,49 @@ onShow(async () => {
 
 // 删除购物车商品
 const handleDeleteGood = async (skuId) => {
-  try {
+  return new Promise<void>((resolve, reject) => {
     uni.showModal({
       title: '提示',
       content: '确定删除吗？',
       success: async (res) => {
         if (res.confirm) {
-          await deleteCart([skuId])
-          // 刷新购物车列表
-          await getCart()
+          try {
+            await deleteCart(skuId)
+            // 刷新购物车列表
+            await getCart()
+            resolve()
+          } catch (err) {
+            reject(err)
+          }
+        } else {
+          // 用户点取消也要 resolve，否则外层会一直等待
+          resolve()
         }
       },
+      fail: reject,
     })
-  } catch (err) {
-    uni.showToast({
-      title: err.message,
-      icon: 'none',
-    })
+  })
+}
+
+const manageVisible = ref(false)
+
+// 处理购物车商品
+const handleCartGood = async () => {
+  if (manageVisible.value) {
+    // 删除选中商品
+    const selectedIds = cartList.value.filter((item) => item.selected).map((item) => item.skuId)
+    await handleDeleteGood(selectedIds)
+    // 刷新购物车列表
+    await getCart()
+    // 切换管理状态
+    manageVisible.value = false
   }
+}
+
+// 商品数量改变时触发
+const handleNumberChange = async (e) => {
+  // console.log(e)
+  await updateCart(e.index, { count: e.value })
 }
 </script>
 
@@ -57,10 +82,16 @@ const handleDeleteGood = async (skuId) => {
       <!-- 购物车列表 -->
       <view class="cart-list" v-if="cartList.length > 0">
         <!-- 优惠提示 -->
-        <view class="tips">
-          <text class="label">满减</text>
-          <text class="desc">满1件, 即可享受9折优惠</text>
+        <view class="nav">
+          <view class="tips">
+            <text class="label">满减</text>
+            <text class="desc">满1件, 即可享受9折优惠</text>
+          </view>
+          <view class="manage">
+            <text class="text" @tap="manageVisible = !manageVisible">管理</text>
+          </view>
         </view>
+
         <!-- 滑动操作分区 -->
         <uni-swipe-action>
           <!-- 滑动操作项 -->
@@ -85,15 +116,19 @@ const handleDeleteGood = async (skuId) => {
               </navigator>
               <!-- 商品数量 -->
               <view class="count">
-                <text class="text">-</text>
-                <input class="input" type="number" v-model="item.count" />
-                <text class="text">+</text>
+                <vk-data-input-number-box
+                  v-model="item.count"
+                  :index="item.skuId"
+                  :min="1"
+                  :max="item.stock"
+                  @change="handleNumberChange"
+                />
               </view>
             </view>
             <!-- 右侧删除按钮 -->
             <template #right>
               <view class="cart-swipe-right">
-                <button class="button delete-button" @tap="handleDeleteGood(item.skuId)">
+                <button class="button delete-button" @tap="handleDeleteGood([item.skuId])">
                   删除
                 </button>
               </view>
@@ -112,11 +147,15 @@ const handleDeleteGood = async (skuId) => {
       <!-- 吸底工具栏 -->
       <view class="toolbar">
         <text class="all" :class="{ checked: cartList.every((item) => item.selected) }">全选</text>
-        <text class="text">合计:</text>
-        <text class="amount">{{ totalAmount }}</text>
+        <text class="text" v-if="!manageVisible">合计:</text>
+        <text class="amount" v-if="!manageVisible">{{ totalAmount }}</text>
         <view class="button-grounp">
-          <view class="button payment-button" :class="{ disabled: selectedCount === 0 }">
-            去结算({{ selectedCount }})
+          <view
+            class="button payment-button"
+            :class="{ disabled: selectedCount === 0, delete: manageVisible }"
+            @tap="handleCartGood"
+          >
+            {{ !manageVisible ? '去结算' : '删除选中' }}({{ selectedCount }})
           </view>
         </view>
       </view>
@@ -154,22 +193,31 @@ const handleDeleteGood = async (skuId) => {
 .cart-list {
   padding: 0 20rpx;
 
-  // 优惠提示
-  .tips {
+  .nav {
     display: flex;
     align-items: center;
-    line-height: 1;
-    margin: 30rpx 10rpx;
-    font-size: 26rpx;
-    color: #666;
+    justify-content: space-between;
+    border-bottom: 1rpx solid #e5e5e5;
+    // 优惠提示
+    .tips {
+      display: flex;
+      align-items: center;
+      line-height: 1;
+      margin: 30rpx 10rpx;
+      font-size: 26rpx;
+      color: #666;
 
-    .label {
-      color: #fff;
-      padding: 7rpx 15rpx 5rpx;
-      border-radius: 4rpx;
-      font-size: 24rpx;
-      background-color: #27ba9b;
-      margin-right: 10rpx;
+      .label {
+        color: #fff;
+        padding: 7rpx 15rpx 5rpx;
+        border-radius: 4rpx;
+        font-size: 24rpx;
+        background-color: #27ba9b;
+        margin-right: 10rpx;
+      }
+    }
+    .manage {
+      font-size: 26rpx;
     }
   }
 
@@ -416,6 +464,9 @@ const handleDeleteGood = async (skuId) => {
 
       &.disabled {
         opacity: 0.6;
+      }
+      &.delete {
+        background-color: #cf4444 !important;
       }
     }
   }
