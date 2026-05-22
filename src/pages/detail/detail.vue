@@ -16,6 +16,28 @@ const getGoods = async () => {
   const res = await getGoodsDetail(id.value)
   // console.log(res)
   goods.value = res.result
+  localdata.value = {
+    _id: res.result.id,
+    name: res.result.name,
+    goods_thumb: res.result.mainPictures[0],
+    sku_list: res.result.skus.map((item) => {
+      return {
+        _id: item.id,
+        goods_id: res.result.id,
+        goods_name: res.result.name,
+        price: item.price,
+        sku_name_arr: item.specs.map((spec) => spec.valueName),
+        stock: item.inventory,
+        image: item.picture,
+      }
+    }),
+    spec_list: res.result.specs.map((spec) => {
+      return {
+        list: spec.values,
+        name: spec.name,
+      }
+    }),
+  }
 }
 onMounted(() => {
   getGoods()
@@ -47,9 +69,27 @@ const openPopup = (type) => {
   popupType.value = type
   popup.value.open()
 }
+
+// 商品规格弹出层
+const popupVisible = ref(false)
+const localdata = ref({})
+const mode = ref(1)
+const openPopupSpec = (type) => {
+  mode.value = type
+  popupVisible.value = true
+}
 </script>
 
 <template>
+  <vk-data-goods-sku-popup
+    v-model="popupVisible"
+    :localdata="localdata"
+    :z-index="999"
+    :amount-type="0"
+    :mode="mode"
+    add-cart-background-color="#ffa868"
+    buy-now-background-color="#27ba9b"
+  />
   <scroll-view scroll-y class="viewport">
     <!-- 基本信息 -->
     <view class="goods">
@@ -79,7 +119,7 @@ const openPopup = (type) => {
 
       <!-- 操作面板 -->
       <view class="action">
-        <view class="item arrow">
+        <view class="item arrow" @tap="openPopupSpec(1)">
           <text class="label">选择</text>
           <text class="text ellipsis"> 请选择商品规格 </text>
         </view>
@@ -148,8 +188,8 @@ const openPopup = (type) => {
       </navigator>
     </view>
     <view class="buttons">
-      <view class="addcart"> 加入购物车 </view>
-      <view class="buynow"> 立即购买 </view>
+      <view class="addcart" @tap="openPopupSpec(2)"> 加入购物车 </view>
+      <view class="buynow" @tap="openPopupSpec(3)"> 立即购买 </view>
     </view>
   </view>
 

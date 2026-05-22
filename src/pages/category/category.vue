@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import CategorySkeleton from './components/categorySkeleton.vue'
 import XtxBanner from '@/components/Xtx-banner.vue'
+// 自定义导航条组件
+import CategoryNavi from './components/categoryNavi.vue'
+
 import { getCategoryList } from '@/services/category'
 // 获取轮播图数据
 import { getBannerList } from '@/services/home'
@@ -33,6 +36,7 @@ const changeTab = (index) => {
   })
 }
 
+// console.log(statusBarHeight)
 const isLoading = ref(false)
 onLoad(async () => {
   isLoading.value = true
@@ -46,6 +50,7 @@ onLoad(async () => {
     <CategorySkeleton />
   </view>
   <view class="viewport" v-else>
+    <CategoryNavi />
     <!-- 搜索框 -->
     <view class="search">
       <view class="input">
@@ -109,6 +114,7 @@ page {
   flex-direction: column;
 }
 .search {
+  margin-top: 20rpx;
   padding: 0 30rpx 20rpx;
   background-color: #fff;
   .input {

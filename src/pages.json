@@ -35,7 +35,9 @@
 		{
 			"path": "pages/category/category",
 			"style": {
+				"navigationStyle": "custom",
 				"navigationBarBackgroundColor": "#27ba9b",
+				// "backgroundColor": "#27ba9b",
 				"navigationBarTitleText": "分类"
 			}
 		},
@@ -56,6 +58,8 @@
 		{
 			"path": "pages/detail/detail",
 			"style": {
+				// "navigationStyle": "custom",
+				// "navigationBarTextStyle": "white",
 				"navigationBarTitleText": "商品详情"
 			}
 		}

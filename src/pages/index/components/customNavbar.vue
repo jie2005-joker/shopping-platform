@@ -1,11 +1,11 @@
 <script setup lang="ts">
 // 自定义导航条组件
-const { safeAreaInsets } = uni.getSystemInfoSync()
-// console.log(safeAreaInsets)
+const { statusBarHeight } = uni.getSystemInfoSync()
+// console.log(statusBarHeight)
 </script>
 
 <template>
-  <view class="navbar" :style="{ paddingTop: safeAreaInsets?.top + 'px' }">
+  <view class="navbar" :style="{ paddingTop: statusBarHeight + 20 + 'px' }">
     <!-- logo文字 -->
     <view class="logo">
       <image class="logo-image" src="@/static/images/logo.png"></image>
@@ -27,7 +27,7 @@ const { safeAreaInsets } = uni.getSystemInfoSync()
   position: relative;
   display: flex;
   flex-direction: column;
-  padding-top: 20px;
+  // padding-top: 20px;
   .logo {
     display: flex;
     align-items: center;
