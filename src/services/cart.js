@@ -16,3 +16,12 @@ export const getCartList = () => {
     method: 'GET',
   })
 }
+
+// 删除购物车商品
+export const deleteCart = (ids) => {
+  return responseInterceptor({
+    url: `/member/cart`,
+    method: 'DELETE',
+    data: { ids },
+  })
+}

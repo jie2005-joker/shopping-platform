@@ -29,7 +29,8 @@ const onLoginSimple = async () => {
     icon: 'success',
   })
   setTimeout(() => {
-    uni.switchTab({ url: '/pages/my/my' })
+    // uni.switchTab({ url: '/pages/my/my' })
+    uni.navigateBack()
   }, 1000)
 }
 </script>

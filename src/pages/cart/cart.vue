@@ -1,27 +1,53 @@
 <script setup lang="ts">
-import { getCartList } from '@/services/cart'
+import { getCartList, deleteCart } from '@/services/cart'
 import { useMemberStore } from '@/stores/modules/member'
 import { onShow } from '@dcloudio/uni-app'
 import { ref, computed } from 'vue'
 
 const memberStore = useMemberStore()
 const cartList = ref([])
-const totalAmount = ref(0)
-const selectedCount = ref(0)
+const totalAmount = computed(() =>
+  cartList.value
+    .filter((item) => item.selected)
+    .reduce((pre, cur) => pre + cur.nowPrice * cur.count, 0),
+)
+
+const selectedCount = computed(() => cartList.value.filter((item) => item.selected).length)
+
+// 获取购物车列表
+const getCart = async () => {
+  const res = await getCartList()
+  cartList.value = res.result || []
+}
 
 onShow(async () => {
+  // console.log('onShow 触发, profile:', memberStore.profile)
   if (memberStore.profile) {
-    const res = await getCartList()
-    // console.log(res)
-    cartList.value = res.result || []
-    // 计算合计金额
-    totalAmount.value = cartList.value
-      .filter((item) => item.selected)
-      .reduce((pre, cur) => pre + cur.nowPrice * cur.count, 0)
-    // 计算选中商品数量
-    selectedCount.value = cartList.value.filter((item) => item.selected).length
+    await getCart()
   }
 })
+
+// 删除购物车商品
+const handleDeleteGood = async (skuId) => {
+  try {
+    uni.showModal({
+      title: '提示',
+      content: '确定删除吗？',
+      success: async (res) => {
+        if (res.confirm) {
+          await deleteCart([skuId])
+          // 刷新购物车列表
+          await getCart()
+        }
+      },
+    })
+  } catch (err) {
+    uni.showToast({
+      title: err.message,
+      icon: 'none',
+    })
+  }
+}
 </script>
 
 <template>
@@ -67,7 +93,9 @@ onShow(async () => {
             <!-- 右侧删除按钮 -->
             <template #right>
               <view class="cart-swipe-right">
-                <button class="button delete-button">删除</button>
+                <button class="button delete-button" @tap="handleDeleteGood(item.skuId)">
+                  删除
+                </button>
               </view>
             </template>
           </uni-swipe-action-item>
@@ -152,7 +180,7 @@ onShow(async () => {
     border-radius: 10rpx;
     background-color: #fff;
     position: relative;
-
+    overflow: hidden;
     .navigator {
       display: flex;
     }
@@ -256,6 +284,7 @@ onShow(async () => {
   .cart-swipe {
     display: block;
     margin: 20rpx 0;
+    padding: 0 20rpx;
   }
 
   .cart-swipe-right {
