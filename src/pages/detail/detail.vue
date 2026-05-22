@@ -2,10 +2,13 @@
 import addressPopup from './components/addressPopup.vue'
 import servicePopup from './components/servicePopup.vue'
 import { getGoodsDetail } from '@/services/detail'
+
+import { addCart } from '@/services/cart'
+
 // 获取屏幕边界到安全区域距离
 const { safeAreaInsets } = uni.getSystemInfoSync()
 // 接收id参数
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, computed } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 const id = ref('')
 onLoad((options) => {
@@ -78,6 +81,26 @@ const openPopupSpec = (type) => {
   mode.value = type
   popupVisible.value = true
 }
+const skuRef = ref(null)
+const showSpec = computed(() => {
+  return skuRef.value?.selectArr?.join(' ').trim() || '请选择商品规格'
+})
+
+// 加入购物车
+const handleAddCart = async (e) => {
+  console.log(e)
+  await addCart({
+    skuId: e._id,
+    count: e.buy_num,
+  })
+  uni.showToast({
+    title: '加入购物车成功',
+    icon: 'success',
+  })
+  setTimeout(() => {
+    popupVisible.value = false
+  }, 1000)
+}
 </script>
 
 <template>
@@ -89,6 +112,9 @@ const openPopupSpec = (type) => {
     :mode="mode"
     add-cart-background-color="#ffa868"
     buy-now-background-color="#27ba9b"
+    ref="skuRef"
+    actived-style="color: #27ba9b; border:1rpx solid #27ba9b; background-color: #e0efeb;"
+    @cart="handleAddCart"
   />
   <scroll-view scroll-y class="viewport">
     <!-- 基本信息 -->
@@ -121,7 +147,7 @@ const openPopupSpec = (type) => {
       <view class="action">
         <view class="item arrow" @tap="openPopupSpec(1)">
           <text class="label">选择</text>
-          <text class="text ellipsis"> 请选择商品规格 </text>
+          <text class="text ellipsis"> {{ showSpec }} </text>
         </view>
         <view class="item arrow" @tap="openPopup('address')">
           <text class="label">送至</text>
