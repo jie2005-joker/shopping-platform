@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { getCartList, deleteCart, updateCart } from '@/services/cart'
+import { getCartList, deleteCart, updateCart, updateSelected } from '@/services/cart'
 import { useMemberStore } from '@/stores/modules/member'
 import { onShow } from '@dcloudio/uni-app'
 import { ref, computed } from 'vue'
@@ -73,6 +73,40 @@ const handleNumberChange = async (e) => {
   // console.log(e)
   await updateCart(e.index, { count: e.value })
 }
+
+// 商品选中状态改变时触发
+const handleSelect = async (item) => {
+  await updateCart(item.skuId, { selected: !item.selected })
+  // 刷新选中状态
+  item.selected = !item.selected
+  // 刷新购物车列表
+  await getCart()
+}
+
+// 全选/取消全选
+const isSelectedAll = computed(() => {
+  return cartList.value.length > 0 && cartList.value.every((item) => item.selected)
+})
+
+const isLoading = ref(false)
+const AllSelected = async () => {
+  if (isLoading.value) return
+  // 切换全选状态
+  try {
+    isLoading.value = true
+    const newSelected = !isSelectedAll.value
+    // 更新所有商品选中状态
+    cartList.value.forEach((item) => {
+      item.selected = newSelected
+    })
+    // 刷新选中状态
+    await updateSelected(newSelected)
+    // 刷新购物车列表
+    await getCart()
+  } finally {
+    isLoading.value = false
+  }
+}
 </script>
 
 <template>
@@ -99,7 +133,11 @@ const handleNumberChange = async (e) => {
             <!-- 商品信息 -->
             <view class="goods">
               <!-- 选中状态 -->
-              <text class="checkbox" :class="{ checked: item.selected }"></text>
+              <text
+                class="checkbox"
+                :class="{ checked: item.selected }"
+                @tap="handleSelect(item)"
+              ></text>
               <navigator
                 :url="`/pages/goods/goods?id=${item.id}`"
                 hover-class="none"
@@ -146,7 +184,9 @@ const handleNumberChange = async (e) => {
       </view>
       <!-- 吸底工具栏 -->
       <view class="toolbar">
-        <text class="all" :class="{ checked: cartList.every((item) => item.selected) }">全选</text>
+        <text class="all" :class="{ checked: isSelectedAll }" @tap="AllSelected">{{
+          isSelectedAll ? '' : '全选'
+        }}</text>
         <text class="text" v-if="!manageVisible">合计:</text>
         <text class="amount" v-if="!manageVisible">{{ totalAmount }}</text>
         <view class="button-grounp">

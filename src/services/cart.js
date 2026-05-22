@@ -34,3 +34,12 @@ export const updateCart = (skuId, data) => {
     data,
   })
 }
+
+// 更新购物车商品选中状态
+export const updateSelected = (selected) => {
+  return responseInterceptor({
+    url: '/member/cart/selected',
+    method: 'PUT',
+    data: { selected },
+  })
+}
