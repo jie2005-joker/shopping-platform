@@ -33,6 +33,13 @@
 			}
 		},
 		{
+			"path": "pages/cart/components/cart2",
+			"style": {
+				"navigationBarBackgroundColor": "#27ba9b",
+				"navigationBarTitleText": "购物车"
+			}
+		},
+		{
 			"path": "pages/category/category",
 			"style": {
 				"navigationStyle": "custom",

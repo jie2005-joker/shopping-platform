@@ -119,7 +119,7 @@ const loadMore = () => {
           class="navigator"
           v-for="goods in items || []"
           :key="goods.id"
-          :url="`/pages/goods/goods?id=${goods.id}`"
+          :url="`/pages/detail/detail?id=${goods.id}`"
         >
           <image class="thumb" :src="goods.picture"></image>
           <view class="name ellipsis">{{ goods.name }}</view>
