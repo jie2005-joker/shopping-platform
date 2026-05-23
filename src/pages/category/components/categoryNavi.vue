@@ -7,7 +7,7 @@ const { statusBarHeight } = uni.getSystemInfoSync()
 <template>
   <view class="navbar" :style="{ paddingTop: statusBarHeight + 'px' }">
     <view class="title">分类</view>
-    <view class="title">商品分类</view>
+    <!-- <view class="title">商品分类</view> -->
   </view>
 </template>
 

@@ -18,6 +18,14 @@
 			}
 		},
 		{
+			"path": "pages/index/components/categoryPages",
+			"style": {
+				// "navigationBarTitleText": "分类"
+				"navigationStyle": "custom",
+				"navigationBarTextStyle": "white"
+			}
+		},
+		{
 			"path": "pages/my/my",
 			"style": {
 				"navigationStyle": "custom",

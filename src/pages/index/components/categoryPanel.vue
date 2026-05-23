@@ -13,7 +13,7 @@ const props = defineProps({
     <navigator
       class="category-item"
       hover-class="none"
-      url="/pages/index/index"
+      :url="`/pages/index/components/categoryPages?id=${item.id}`"
       v-for="item in categoryList"
       :key="item.id"
     >
