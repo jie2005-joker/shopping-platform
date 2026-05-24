@@ -1,5 +1,6 @@
 <template>
-  <view class="container">
+  <categoryskelenon v-if="isLoading" />
+  <view class="container" v-else>
     <view class="box" v-for="item in categoryList.children" :key="item.id">
       <view class="sub-title">
         {{ item.name }}
@@ -24,15 +25,18 @@
 import { onLoad } from '@dcloudio/uni-app'
 import { getCategoryList } from '@/services/category'
 import { ref } from 'vue'
-
+import categoryskelenon from './categoryskelenon.vue'
 const categoryList = ref({})
+const isLoading = ref(false)
 onLoad(async (options) => {
+  isLoading.value = true
   const id = options.id
   const res = await getCategoryList()
   categoryList.value = res.result.find((item) => item.id === id)
   uni.setNavigationBarTitle({
     title: categoryList.value.name,
   })
+  isLoading.value = false
 })
 </script>
 

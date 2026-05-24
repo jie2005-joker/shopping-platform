@@ -75,6 +75,18 @@ const handleCartGood = async () => {
     await getCart()
     // 切换管理状态
     manageVisible.value = false
+  } else {
+    if (selectedCount.value === 0) {
+      uni.showToast({
+        title: '请选择商品',
+        icon: 'none',
+      })
+      return
+    }
+    // 提交订单
+    uni.navigateTo({
+      url: '/pagesOrder/create/create',
+    })
   }
 }
 
