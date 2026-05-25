@@ -29,7 +29,7 @@ const getCart = async () => {
 const isEmpty = ref(false)
 onShow(async () => {
   isEmpty.value = true
-  // console.log('onShow 触发, profile:', memberStore.profile)
+  console.log('onShow 触发, profile:', memberStore.profile)
   if (memberStore.profile) {
     await getCart()
   }
@@ -99,8 +99,10 @@ const handleNumberChange = async (e) => {
 // 商品选中状态改变时触发
 const handleSelect = async (item) => {
   await updateCart(item.skuId, { selected: !item.selected })
+
   // 刷新选中状态
   item.selected = !item.selected
+  // console.log('handleSelect item:', item)
   // 刷新购物车列表
   await getCart()
 }

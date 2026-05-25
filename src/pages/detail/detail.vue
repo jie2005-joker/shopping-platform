@@ -101,6 +101,15 @@ const handleAddCart = async (e) => {
     popupVisible.value = false
   }, 1000)
 }
+
+// 立即购买
+const handleBuyNow = (e) => {
+  // console.log(e)
+  uni.navigateTo({
+    url: `/pagesOrder/create/create?skuId=${e._id}&count=${e.buy_num}`,
+  })
+  popupVisible.value = false
+}
 </script>
 
 <template>
@@ -115,6 +124,7 @@ const handleAddCart = async (e) => {
     ref="skuRef"
     actived-style="color: #27ba9b; border:1rpx solid #27ba9b; background-color: #e0efeb;"
     @cart="handleAddCart"
+    @buy-now="handleBuyNow"
   />
   <scroll-view scroll-y class="viewport">
     <!-- 基本信息 -->

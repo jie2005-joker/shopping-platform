@@ -159,6 +159,13 @@
 					"style": {
 						"navigationBarTitleText": "订单详情"
 					}
+				},
+				{
+					"path": "balance/balance",
+					"style": {
+						"navigationStyle": "custom",
+						"navigationBarTitleText": "订单结算"
+					}
 				}
 			]
 		}

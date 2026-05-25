@@ -2,6 +2,7 @@
 import { getAddressList, deleteAddress } from '@/services/user'
 import { onLoad } from '@dcloudio/uni-app'
 import { ref } from 'vue'
+import { useOrderStore } from '@/stores/modules/order'
 
 const addressList = ref([])
 onLoad(async () => {
@@ -34,6 +35,11 @@ const handleSwipeClick = async (e: any, item: any) => {
     }
   }
 }
+
+const handleChangeAddress = (item: any) => {
+  useOrderStore().changeOrderAddress(item)
+  uni.navigateBack()
+}
 </script>
 
 <template>
@@ -49,7 +55,7 @@ const handleSwipeClick = async (e: any, item: any) => {
             @click="handleSwipeClick($event, item)"
           >
             <!-- 地址卡片放在这里面 -->
-            <view class="item">
+            <view class="item" @tap="handleChangeAddress(item)">
               <view class="item-content">
                 <view class="user">
                   {{ item.receiver }}
@@ -61,6 +67,7 @@ const handleSwipeClick = async (e: any, item: any) => {
                   class="edit"
                   hover-class="none"
                   :url="`/pagesMember/address-form/address-form?id=${item.id}`"
+                  @tap.stop="() => {}"
                 >
                   修改
                 </navigator>

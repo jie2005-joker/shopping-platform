@@ -2,19 +2,13 @@
   <scroll-view scroll-y class="viewport">
     <!-- 收货地址 -->
     <navigator
-      v-if="getOrderList.userAddresses.length > 0"
+      v-if="getOrderAddress"
       class="shipment"
       hover-class="none"
       url="/pagesMember/address/address?from=order"
     >
-      <view class="user"
-        >{{ getOrderList.userAddresses[0].receiver }}
-        {{ getOrderList.userAddresses[0].contact }}</view
-      >
-      <view class="address"
-        >{{ getOrderList.userAddresses[0].fullLocation }}
-        {{ getOrderList.userAddresses[0].address }}</view
-      >
+      <view class="user">{{ getOrderAddress.receiver }} {{ getOrderAddress.contact }}</view>
+      <view class="address">{{ getOrderAddress.fullLocation }} {{ getOrderAddress.address }}</view>
       <text class="icon icon-right"></text>
     </navigator>
     <navigator
@@ -62,7 +56,7 @@
         <input
           class="input"
           :cursor-spacing="30"
-          placeholder="选题，建议留言前先与商家沟通确认"
+          placeholder="选填，建议留言前先与商家沟通确认"
           v-model="buyerMessage"
         />
       </view>
@@ -79,6 +73,7 @@
         <text class="number symbol">{{ getOrderList.summary.postFee.toFixed(2) }}</text>
       </view>
     </view>
+    <view style="height: 120rpx"></view>
   </scroll-view>
 
   <!-- 吸底工具栏 -->
@@ -86,25 +81,55 @@
     <view class="total-pay symbol">
       <text class="number">{{ getOrderList.summary.totalPayPrice.toFixed(2) }}</text>
     </view>
-    <view class="button" :class="{ disabled: true }"> 提交订单 </view>
+    <view class="button" :class="{ disabled: !getOrderAddress?.id }" @tap="handleSubmitOrder">
+      提交订单
+    </view>
   </view>
 </template>
 
 <script lang="ts" setup>
 import { computed, ref } from 'vue'
-import { getCartDetail } from '@/services/order'
+import { getCartDetail, buyNow, submitOrder } from '@/services/order'
 import { onLoad } from '@dcloudio/uni-app'
+import { useOrderStore } from '@/stores/modules/order'
 
+const orderStore = useOrderStore()
+
+const props = defineProps({
+  skuId: {
+    type: String,
+    default: '',
+  },
+  count: {
+    type: Number,
+    default: 1,
+  },
+})
 // 订单列表
-const getOrderList = ref({})
+const getOrderList = ref(null)
 const getOrder = async () => {
-  const res = await getCartDetail()
-  // console.log(res)
-  getOrderList.value = res.result
+  if (props.skuId && props.count) {
+    const res = await buyNow({
+      skuId: props.skuId,
+      count: props.count,
+    })
+    console.log('buyNow result:', JSON.stringify(res.result))
+    getOrderList.value = res.result
+  } else {
+    const res = await getCartDetail()
+    console.log('getCartDetail result:', JSON.stringify(res.result))
+    getOrderList.value = res.result
+  }
 }
-onLoad(() => {
+onLoad((options) => {
   getOrder()
 })
+// 地址获取
+const getOrderAddress = computed(
+  () =>
+    orderStore.orderAddress || getOrderList.value?.userAddresses?.find((item) => item.isDefault),
+)
+
 // 获取屏幕边界到安全区域距离
 const { safeAreaInsets } = uni.getSystemInfoSync()
 // 订单备注
@@ -123,6 +148,32 @@ const activeDelivery = computed(() => deliveryList.value[activeIndex.value])
 const onChangeDelivery: UniHelper.SelectorPickerOnChange = (ev) => {
   activeIndex.value = ev.detail.value
 }
+
+// 提交订单
+const handleSubmitOrder = async () => {
+  if (!getOrderAddress.value?.id) {
+    uni.showToast({
+      title: '请选择收货地址',
+      icon: 'none',
+    })
+    return
+  }
+  const res = await submitOrder({
+    addressId: getOrderAddress.value.id,
+    deliveryTimeType: activeDelivery.value.type,
+    buyerMessage: buyerMessage.value,
+    goods: getOrderList.value?.goods.map((item) => ({
+      skuId: item.skuId,
+      count: item.count,
+    })),
+    payType: 1,
+    payChannel: 2,
+  })
+  // console.log(res)
+  uni.navigateTo({
+    url: `/pagesOrder/balance/balance?id=${res.result.id}`,
+  })
+}
 </script>
 
 <style lang="scss">
@@ -132,6 +183,11 @@ page {
   height: 100%;
   overflow: hidden;
   background-color: #f4f4f4;
+}
+
+.viewport {
+  height: 100vh; /* ← 加上底部栏的高度，防止内容被遮住 */
+  box-sizing: border-box;
 }
 
 .symbol::before {
