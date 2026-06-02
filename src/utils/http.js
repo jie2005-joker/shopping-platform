@@ -11,7 +11,7 @@ const httpInterceptor = {
       ...options.header,
       'source-client': 'miniapp',
     }
-    options.timeout = 10000
+    options.timeout = 50000
     const memberStore = useMemberStore()
     const token = memberStore.profile?.token
     if (token) {

@@ -44,3 +44,13 @@ export const getSpecialList = (url, data) => {
     data,
   })
 }
+
+// 搜索商品
+export const searchGoods = (data) => {
+  return responseInterceptor({
+    url: '/search/all',
+    method: 'POST',
+    header: { 'Content-Type': 'application/json' },
+    data,
+  })
+}

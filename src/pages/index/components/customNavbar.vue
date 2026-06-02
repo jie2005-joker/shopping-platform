@@ -2,6 +2,12 @@
 // 自定义导航条组件
 const { statusBarHeight } = uni.getSystemInfoSync()
 // console.log(statusBarHeight)
+
+const toSearch = () => {
+  uni.navigateTo({
+    url: '/pagesOrder/search/search',
+  })
+}
 </script>
 
 <template>
@@ -12,7 +18,7 @@ const { statusBarHeight } = uni.getSystemInfoSync()
       <text class="logo-text">新鲜 · 亲民 · 快捷</text>
     </view>
     <!-- 搜索条 -->
-    <view class="search">
+    <view class="search" @tap="toSearch">
       <text class="icon-search">搜索商品</text>
       <text class="icon-scan"></text>
     </view>

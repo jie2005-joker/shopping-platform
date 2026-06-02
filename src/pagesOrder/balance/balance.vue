@@ -1,14 +1,21 @@
 <script setup lang="ts">
 // import { useGuessList } from '@/components/Xtx-like'
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { onLoad, onReady } from '@dcloudio/uni-app'
-import { getOrderDetail } from '@/services/order'
+import {
+  getOrderDetail,
+  payOrder,
+  simulateDelivery,
+  confirmReceipt,
+  getLogisticsInfo,
+  deleteOrder,
+  cancelOrder,
+} from '@/services/order'
 // 获取屏幕边界到安全区域距离
 const { safeAreaInsets } = uni.getSystemInfoSync()
-// 猜你喜欢
-// const { guessRef, onScrolltolower } = useGuessList()
+import skeleton from './components/skeleton.vue'
 // 弹出层组件
-const popup = ref<UniHelper.UniPopupInstance>()
+const popup = ref()
 // 取消原因列表
 const reasonList = ref([
   '商品无货',
@@ -54,8 +61,11 @@ const getDetailOrder = async () => {
   orderList.value = res.result
 }
 
-onLoad(() => {
-  getDetailOrder()
+const isLoading = ref(false)
+onLoad(async () => {
+  isLoading.value = true
+  await getDetailOrder()
+  isLoading.value = false
 })
 
 // 页面渲染完毕，绑定动画效果
@@ -89,8 +99,102 @@ onReady(() => {
 })
 
 // 倒计时结束
-const onTimeUp = () => {
+const onTimeUp = async () => {
+  await cancelOrder(query.id, '超时未支付')
   orderList.value.orderState = 6
+}
+
+// 去支付
+const handlePayment = async () => {
+  await payOrder({
+    orderId: query.id,
+  })
+  // console.log(res)
+  uni.redirectTo({
+    url: `/pagesOrder/paymentSuccess/paymentSuccess?id=${query.id}`,
+  })
+}
+
+// 模拟发货
+// 是否是开发环境,用于判断是否展示模拟发货按钮
+const isDev = import.meta.env.DEV
+
+const handleSimulateDelivery = async () => {
+  await simulateDelivery(query.id)
+  orderList.value.orderState = 3
+}
+
+// 确认收货
+const handleConfirmReceipt = async () => {
+  uni
+    .showModal({
+      title: '确认收货',
+      content: '您确定收到货了吗？',
+      showCancel: true,
+    })
+    .then(async (res) => {
+      if (res.confirm) {
+        const res = await confirmReceipt(query.id)
+        orderList.value = res.result
+      }
+    })
+}
+
+// 检测订单状态,若为待收货,待评价，已完成时,显示物流信息
+const logistics = ref([])
+const handleShowLogistics = async () => {
+  const res = await getLogisticsInfo(query.id)
+  logistics.value = res.result.list
+  console.log(logistics.value)
+}
+
+watch(
+  () => orderList.value.orderState,
+  (newVal) => {
+    if ([3, 4, 5].includes(newVal)) {
+      handleShowLogistics()
+    }
+  },
+)
+
+// 删除订单
+const handleDeleteOrder = async () => {
+  uni
+    .showModal({
+      title: '确认删除订单',
+      content: '您确定要删除订单吗？',
+      showCancel: true,
+    })
+    .then(async (res) => {
+      if (res.confirm) {
+        await deleteOrder([query.id])
+        uni.redirectTo({
+          url: '/pagesOrder/list/list',
+        })
+      }
+    })
+}
+
+// 取消订单
+const handleCancelOrder = () => {
+  uni
+    .showModal({
+      title: '确认取消订单',
+      content: '您确定要取消订单吗？',
+      showCancel: true,
+    })
+    .then(async (res) => {
+      if (res.confirm) {
+        await cancelOrder(query.id, reason.value)
+        orderList.value.orderState = 6
+        popup.value.close()
+        uni.showToast({
+          title: '订单已取消',
+          icon: 'success',
+        })
+        getDetailOrder()
+      }
+    })
 }
 </script>
 
@@ -98,6 +202,7 @@ const onTimeUp = () => {
   <!-- 自定义导航栏: 默认透明不可见, scroll-view 滚动到 50 时展示 -->
   <view class="navbar" :style="{ paddingTop: safeAreaInsets?.top + 'px' }">
     <view class="wrap">
+      <!-- #ifdef MP-WEIXIN -->
       <navigator
         v-if="pages.length > 1"
         open-type="navigateBack"
@@ -105,11 +210,12 @@ const onTimeUp = () => {
       ></navigator>
       <navigator v-else url="/pages/index/index" open-type="switchTab" class="back icon-home">
       </navigator>
+      <!-- #endif -->
       <view class="title">订单详情</view>
     </view>
   </view>
   <scroll-view scroll-y class="viewport" id="scroller" @scrolltolower="onScrolltolower">
-    <template v-if="true">
+    <template v-if="!isLoading">
       <!-- 订单状态 -->
       <view class="overview" :style="{ paddingTop: safeAreaInsets!.top + 20 + 'px' }">
         <!-- 待付款状态:展示去支付按钮和倒计时 -->
@@ -128,7 +234,7 @@ const onTimeUp = () => {
               :second="orderList.countdown"
             ></uni-countdown>
           </view>
-          <view class="button">去支付</view>
+          <view class="button" @tap="handlePayment">去支付</view>
         </template>
         <!-- 其他订单状态:展示再次购买按钮 -->
         <template v-else>
@@ -137,24 +243,34 @@ const onTimeUp = () => {
           <view class="button-group">
             <navigator
               class="button"
-              :url="`/pagesOrder/create/create?orderId=${orderList.id}`"
+              :url="`/pagesOrder/create/create?orderId=${query.id}`"
               hover-class="none"
             >
               再次购买
             </navigator>
             <!-- 待发货状态：模拟发货,开发期间使用,用于修改订单状态为已发货 -->
-            <view v-if="false" class="button"> 模拟发货 </view>
+            <view
+              v-if="isDev && orderList?.orderState === 2"
+              class="button"
+              @tap="handleSimulateDelivery"
+            >
+              模拟发货
+            </view>
+            <!-- 待收货状态：确认收货,用于修改订单状态为待评价状态 -->
+            <view v-if="orderList?.orderState === 3" class="button" @tap="handleConfirmReceipt">
+              确认收货
+            </view>
           </view>
         </template>
       </view>
       <!-- 配送状态 -->
       <view class="shipment">
         <!-- 订单物流信息 -->
-        <view v-for="item in 1" :key="item" class="item">
+        <view v-for="item in logistics" :key="item.id" class="item">
           <view class="message">
-            您已在广州市天河区黑马程序员完成取件，感谢使用菜鸟驿站，期待再次为您服务。
+            {{ item.text }}
           </view>
-          <view class="date"> 2023-04-14 13:14:20 </view>
+          <view class="date"> {{ item.time }} </view>
         </view>
         <!-- 用户收货地址 -->
         <view class="locate">
@@ -187,7 +303,7 @@ const onTimeUp = () => {
             </view>
           </navigator>
           <!-- 待评价状态:展示按钮 -->
-          <view class="action" v-if="true">
+          <view class="action" v-if="orderList?.orderState === 4">
             <view class="button primary">申请售后</view>
             <navigator url="" class="button"> 去评价 </navigator>
           </view>
@@ -224,8 +340,8 @@ const onTimeUp = () => {
       <view class="toolbar-height" :style="{ paddingBottom: safeAreaInsets?.bottom + 'px' }"></view>
       <view class="toolbar" :style="{ paddingBottom: safeAreaInsets?.bottom + 'px' }">
         <!-- 待付款状态:展示支付按钮 -->
-        <template v-if="true">
-          <view class="button primary"> 去支付 </view>
+        <template v-if="orderList?.orderState === 1">
+          <view class="button primary" @tap="handlePayment"> 去支付 </view>
           <view class="button" @tap="popup?.open?.()"> 取消订单 </view>
         </template>
         <!-- 其他订单状态:按需展示按钮 -->
@@ -238,17 +354,23 @@ const onTimeUp = () => {
             再次购买
           </navigator>
           <!-- 待收货状态: 展示确认收货 -->
-          <view class="button primary"> 确认收货 </view>
+          <view class="button primary" v-if="orderList?.orderState === 3"> 确认收货 </view>
           <!-- 待评价状态: 展示去评价 -->
-          <view class="button"> 去评价 </view>
+          <view class="button" v-if="orderList?.orderState === 4"> 去评价 </view>
           <!-- 待评价/已完成/已取消 状态: 展示删除订单 -->
-          <view class="button delete"> 删除订单 </view>
+          <view
+            class="button delete"
+            v-if="[4, 5, 6].includes(orderList?.orderState)"
+            @tap="handleDeleteOrder"
+          >
+            删除订单
+          </view>
         </template>
       </view>
     </template>
     <template v-else>
       <!-- 骨架屏组件 -->
-      <PageSkeleton />
+      <skeleton />
     </template>
   </scroll-view>
   <!-- 取消订单弹窗 -->
@@ -264,7 +386,7 @@ const onTimeUp = () => {
       </view>
       <view class="footer">
         <view class="button" @tap="popup?.close?.()">取消</view>
-        <view class="button primary">确认</view>
+        <view class="button primary" @tap="handleCancelOrder">确认</view>
       </view>
     </view>
   </uni-popup>

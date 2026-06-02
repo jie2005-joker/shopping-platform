@@ -17,3 +17,12 @@ export const loginByPhoneSimple = (phoneNumber) => {
     data: { phoneNumber },
   })
 }
+
+// 密码登录
+export const loginByPassword = (data) => {
+  return responseInterceptor({
+    url: '/login',
+    method: 'POST',
+    data,
+  })
+}

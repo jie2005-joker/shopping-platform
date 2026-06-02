@@ -12,10 +12,10 @@ const memberStore = useMemberStore()
 const { statusBarHeight } = uni.getSystemInfoSync()
 // 订单选项
 const orderTypes = [
-  { type: 1, text: '待付款', icon: 'icon-currency' },
-  { type: 2, text: '待发货', icon: 'icon-gift' },
-  { type: 3, text: '待收货', icon: 'icon-check' },
-  { type: 4, text: '待评价', icon: 'icon-comment' },
+  { index: 1, text: '待付款', icon: 'icon-currency' },
+  { index: 2, text: '待发货', icon: 'icon-gift' },
+  { index: 3, text: '待收货', icon: 'icon-check' },
+  { index: 4, text: '待评价', icon: 'icon-comment' },
 ]
 
 // 预览头像
@@ -83,14 +83,16 @@ const previewAvatar = () => {
           v-for="item in orderTypes"
           :key="item.type"
           :class="item.icon"
-          :url="`/pagesOrder/list/list?type=${item.type}`"
+          :url="`/pagesOrder/list/list?index=${item.index}`"
           class="navigator"
           hover-class="none"
         >
           {{ item.text }}
         </navigator>
         <!-- 客服 -->
+        <!-- #ifdef MP-WEIXIN -->
         <button class="contact icon-handset" open-type="contact">售后</button>
+        <!-- #endif -->
       </view>
     </view>
     <!-- 猜你喜欢 -->

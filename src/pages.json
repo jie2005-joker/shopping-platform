@@ -166,6 +166,25 @@
 						"navigationStyle": "custom",
 						"navigationBarTitleText": "订单结算"
 					}
+				},
+				{
+					"path": "paymentSuccess/paymentSuccess",
+					"style": {
+						"navigationBarTitleText": "支付完成"
+					}
+				},
+				{
+					"path": "list/list",
+					"style": {
+						"navigationBarTitleText": "订单列表"
+					}
+				},
+				{
+					"path": "search/search",
+					"style": {
+						"navigationBarTitleText": "搜索",
+						"onReachBottom": true
+					}
 				}
 			]
 		}

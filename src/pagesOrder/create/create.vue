@@ -89,7 +89,7 @@
 
 <script lang="ts" setup>
 import { computed, ref } from 'vue'
-import { getCartDetail, buyNow, submitOrder } from '@/services/order'
+import { getCartDetail, buyNow, submitOrder, repurchaseOrder } from '@/services/order'
 import { onLoad } from '@dcloudio/uni-app'
 import { useOrderStore } from '@/stores/modules/order'
 
@@ -121,8 +121,16 @@ const getOrder = async () => {
     getOrderList.value = res.result
   }
 }
-onLoad((options) => {
-  getOrder()
+
+const orderId = ref(null)
+onLoad(async (options) => {
+  if (options?.orderId) {
+    orderId.value = options.orderId
+    const res = await repurchaseOrder(orderId.value)
+    getOrderList.value = res.result
+  } else {
+    getOrder()
+  }
 })
 // 地址获取
 const getOrderAddress = computed(

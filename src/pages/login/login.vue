@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // import { onLoad } from '@dcloudio/uni-app'
-import { loginByPhone, loginByPhoneSimple } from '@/services/login'
+import { loginByPhone, loginByPhoneSimple, loginByPassword } from '@/services/login'
 import { useMemberStore } from '@/stores/modules/member'
+import { ref } from 'vue'
 const memberStore = useMemberStore()
 //获取code参数
 // let code = ''
@@ -18,6 +19,40 @@ const memberStore = useMemberStore()
 //   const res = await loginByPhone({ code, encryptedData, iv })
 //   console.log(res)
 // }
+
+// ifdef WEB
+const formData = ref({
+  username: '',
+  password: '',
+})
+const loginRef = ref()
+const rules = ref({
+  username: [{ required: true, message: '请输入用户名/手机号码' }],
+  password: [{ required: true, message: '请输入密码' }],
+})
+// 密码登录
+const onLoginByPassword = async () => {
+  // validate 返回 false 时会抛出异常，用 try/catch 处理
+  try {
+    await loginRef.value.validate()
+    const res = await loginByPassword({
+      account: formData.value.username,
+      password: formData.value.password,
+    })
+    memberStore.setProfile(res.result)
+    uni.showToast({
+      title: '登录成功',
+      icon: 'success',
+    })
+    setTimeout(() => {
+      // uni.switchTab({ url: '/pages/my/my' })
+      uni.navigateBack()
+    }, 1000)
+  } catch (err) {
+    console.log('校验失败', err)
+  }
+}
+// endif
 
 // 模拟快捷登录
 const onLoginSimple = async () => {
@@ -44,15 +79,35 @@ const onLoginSimple = async () => {
     </view>
     <view class="login">
       <!-- 网页端表单登录 -->
-      <!-- <input class="input" type="text" placeholder="请输入用户名/手机号码" /> -->
-      <!-- <input class="input" type="text" password placeholder="请输入密码" /> -->
-      <!-- <button class="button phone">登录</button> -->
+      <!-- #ifdef WEB -->
+      <uni-forms ref="loginRef" :rules="rules" :model="formData">
+        <uni-forms-item name="username">
+          <input
+            class="input"
+            type="text"
+            placeholder="请输入用户名/手机号码"
+            v-model="formData.username"
+          />
+        </uni-forms-item>
+        <uni-forms-item name="password">
+          <input
+            class="input"
+            type="password"
+            placeholder="请输入密码"
+            v-model="formData.password"
+          />
+        </uni-forms-item>
+        <button class="button phone" @tap="onLoginByPassword">登录</button>
+      </uni-forms>
+      <!-- #endif -->
 
       <!-- 小程序端授权登录 -->
+      <!-- #ifdef MP-WEIXIN -->
       <button class="button phone" open-type="getPhoneNumber" @getphonenumber="onGetPhone">
         <text class="icon icon-phone"></text>
         手机号快捷登录
       </button>
+      <!-- #endif -->
       <view class="extra">
         <view class="caption">
           <text>其他登录方式</text>
